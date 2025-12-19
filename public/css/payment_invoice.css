@@ -1,0 +1,163 @@
+/* custom bill start here */
+
+@media print {
+  /* For A5 Page (148mm x 210mm) at 96 PPI */
+
+  * {
+    font-family: "Calibri";
+  }
+  body {
+    font-family: "Calibri";
+    direction: rtl; /* Sets the text direction to right-to-left */
+    margin: 0; /* Removes default margin */
+  }
+
+  .header-image {
+    max-width: 100%; /* Ensures the image does not overflow the container */
+    max-height: 20em; /* Limits the image height to 20em */
+    height: auto; /* Maintains the original aspect ratio */
+    width: 100%;
+    display: block; /* Prevents inline spacing issues with images */
+    margin: 0 auto; /* Centers the image horizontally if needed */
+  }
+  .custom-header {
+    text-align: center; /* Optional: Centers the image in the container */
+    max-width: 100%;
+    max-height: 20em; /* Limits the image height to 20em */
+    height: auto; /* Maintains the original aspect ratio */
+    width: 100%;
+  }
+  .footer {
+    width: 100%;
+    height: 6.25em;
+  }
+  .notice {
+    width: 18.87em;
+    font-size: 1.2rem;
+    justify-items: center;
+    width: fit-content;
+  }
+  .footer p,
+  .footer .contact p span {
+    font-size: 12px;
+  }
+  .footer-content {
+    width: 90%;
+    height: 6.25em;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 auto;
+  }
+  p {
+    font-size: 16px;
+  }
+
+  
+.bill-content {
+  font-family: Calibri;
+}
+
+.custom-header {
+  text-align: center;
+}
+
+.header-image {
+  max-width: 100%;
+  height: auto;
+}
+
+.header-details {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 30px;
+}
+
+.logo {
+  width: 140px;
+}
+
+.warehouse-name {
+  font-size: 5rem;
+  font-weight: 800;
+  line-height: 40.19px;
+}
+
+.warehouse-footer {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 20.06px;
+}
+
+.divider {
+  height: 5px;
+  background: #353535;
+  margin-top: 30px;
+  margin-bottom: 30px;
+
+}
+
+.bill-body {
+  margin: 0 30px;
+  padding: 0 20px;
+  border: 1px solid;
+  border-radius: 4px;
+  text-align: right; /* Align content to the right */
+}
+
+.bill-details {
+  display: flex; 
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-top: 32px;
+  margin-bottom: 42px;
+}
+
+.bill-payment-section {
+  flex: 2;
+  text-align: left; /* Align content to the left */
+  align-items: start;
+  align-content: start;
+}
+
+.bill-note-box {
+  flex: 5;
+  padding: 16 16px;
+  border: 1px solid;
+  border-radius: 8px;
+  text-align: right;
+  min-height: 100px;
+}
+
+.receive-from {
+  color: #000;
+}
+
+.receive-title {
+  color: red;
+}
+
+.receive-from-value {
+  color: #000;
+  font-size: 20px;
+  font-weight: normal;
+  line-height: 28px;
+}
+
+.received-by-section{
+  margin-top: 10px;
+}
+
+.bill-label {
+  font-size: 20px;
+  font-weight: bold;
+}
+.bill-label-value {
+  font-size: 20px;
+  font-weight: normal;
+}
+
+}
+
+/* custom bill end here */

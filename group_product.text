@@ -1,0 +1,31 @@
+in this file I will write down all the plan for working on group product.
+
+Inventory Table 
+    - This table is responsible to store the product information based on warehouse like the current
+    productWarehouse
+    product_id, product_variant_id, warehouse_id, stock, timestamps,
+    
+Inventory Operation
+    - This Table is responsible to store the operation of Inventory 
+    id,user_id,product_id, product_variant_id, warehouse_id, unit_id, unit_operator,unit_operator_value,unit_short_name,parent_record_id,operation_type
+    date,quantity,stock_type(increment or decrement) , ref ,
+
+   -----------------------------------------
+
+   Create Product Section
+   - key the type as combo
+   - Search and select the products to create set 
+   - each selected product can have it's own quantity example one laptop and 2 sunglass
+   - store the id and quantity of each product in it's own record (child records) (combo_id , combo_quantity,combo_cost,combo_price)
+   - cost and price of the main products should be calculated from the sub products.
+
+   Create Purchase Section - Combo Product 
+   - User should be able to search and selected the main combo product based on code and name.
+   - User can change the price of main combo product price so the system should change the price of each sub product in percentage.
+
+   Create Purchase Section - Store in Database
+    - store both the main product and sub products of compbo with a type (single,combo_main,combo_sub)
+    - while display the list display product with type is not combo_sub
+    - and calcuating the profit check if the detail is not combo_main 
+
+

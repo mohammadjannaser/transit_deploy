@@ -328,6 +328,8 @@ Route::middleware(['auth:api', 'Is_Active'])->group(function () {
 
     Route::resource('transit','TransitController');
     Route::post('transit/delete_by_selection','TransitController@delete_by_selection');
+    
+    Route::get('printTransit/{id}', 'TransitController@printTransit');
 
     Route::resource('stations','StationController');
     Route::post('stations/delete_by_selection','StationController@delete_by_selection');

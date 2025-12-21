@@ -109,20 +109,7 @@
                                             </div>
                                         </div>
 
-                                        <!-- Journey Progress Info -->
-                                        <div class="journey-progress-info d-flex justify-content-between align-items-center">
-                                            <div class="current-location">
-                                                <small class="text-muted">Current Location:</small>
-                                                <div class="location-name">
-                                                    {{ getCurrentLocation(journey) }}
-                                                </div>
-                                            </div>
-                                            <div class="progress-stats">
-                                                <small class="text-muted">
-                                                    {{ journey.current_station_order }} of {{ journey.stations.length }} stops
-                                                </small>
-                                            </div>
-                                        </div>
+                                      
                                     </div>
                                 </div>
                             </div>

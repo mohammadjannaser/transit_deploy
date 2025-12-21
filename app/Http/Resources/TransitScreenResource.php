@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use App\Models\Station;
 use App\Services\DateFormatter;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class TransitScreenResource extends JsonResource
@@ -17,10 +18,12 @@ class TransitScreenResource extends JsonResource
     public function toArray($request)
     {
         // Load stations once (can be cached)
-        $stations = Station::select(['id', 'name', 'order', 'percentage'])->orderBy('order')->get();
+        $stations = Station::select(['id', 'name', 'order', 'percentage','transport_mode'])->orderBy('order')->get();
 
         $currentStation = $this->currentStation;
         $transportMode = $currentStation ? $currentStation->transport_mode : 'road';
+
+        Log::info('Transport Mode: ' . $transportMode);
 
         return [
             'id' => $this->id,
@@ -46,7 +49,7 @@ class TransitScreenResource extends JsonResource
             'importer' => $this->importer,
             'serial_number' => $this->serial_number,
             'track_number' => $this->track_number,
-            'title' => 'Track Number: ' . $this->track_number,
+            'title' => 'Serial Number: ' . $this->serial_number,
             'invoice_number' => $this->invoice_number,
             'quantity' => $this->quantity,
             'status' => $this->status,
@@ -55,8 +58,6 @@ class TransitScreenResource extends JsonResource
 
             // Meta
             'created_by' => optional($this->user)->name,
-            'transport_mode' => 'sea',
-
             // Stations
             'stations' => StationResource::collection($stations),
             'current_station_order' => $currentStation ? $currentStation->order : null,
@@ -77,9 +78,9 @@ class TransitScreenResource extends JsonResource
                 return '/icons/airplane.png';
 
             case 'road':
-                return '/icons/sedan.png';
+                return '/icons/track.png';
             default:
-                return '/icons/sedan.png';
+                return '/icons/track.png';
         }
     }
     

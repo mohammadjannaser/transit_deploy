@@ -25,8 +25,7 @@
                             align-items: center;
                             margin-left: 30px;
                             margin-right: 30px;
-                        "
-                    >
+                        ">
                         <img
                             class="logo"
                             width="140px"

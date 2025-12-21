@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use App\Http\Requests\TransitRequest;
 use App\Http\Requests\PaginateRequest;
 use App\Http\Resources\TransitResource;
+use App\Http\Resources\JourneyLogResource;
 use App\Http\Resources\TransitScreenResource;
 use App\Http\Requests\DeleteBySelectionRequest;
 
@@ -64,6 +65,16 @@ class TransitController extends BaseController
         $records = Transit::where('status','!=','completed')->latest()->get();
         // dd($records);
         return TransitScreenResource::collection($records);
+    }
+
+    public function printTransit($transitID)
+    {
+        $transit = Transit::with(['user', 'journeyLogs.user', 'journeyLogs.station'])->findOrFail($transitID);
+    
+        return response()->json([
+            'transit' => new TransitResource($transit),
+            'journey_logs' => JourneyLogResource::collection($transit->journeyLogs)
+        ]);
     }
 
 

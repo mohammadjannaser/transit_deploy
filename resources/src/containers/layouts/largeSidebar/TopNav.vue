@@ -1,7 +1,7 @@
 <template>
     <div class="main-header">
         <div class="logo">
-            <router-link to="/app/dashboard">
+            <router-link to="/app/transits">
                 <img
                     :src="'/images/' + currentUser.logo"
                     alt

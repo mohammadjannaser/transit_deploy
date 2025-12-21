@@ -2,10 +2,6 @@
     <div class="main-content">
         <div class="d-flex justify-content-between">
                 <breadcumb :page="$t('SystemSettings')" :folder="$t('Settings')" />
-
-<div class="mr-5">
-                <a href="https://youtu.be/wbZJOQagFpQ" target="_blank" v-text="$t('Tutorial')"></a>
-            </div>
         </div>
         <div
             v-if="isLoading"
@@ -20,108 +16,7 @@
                         <b-card no-body :header="$t('SystemSettings')">
                             <b-card-body>
                                 <b-row>
-                                    <!-- Default Currency -->
-                                    <b-col lg="4" md="4" sm="12">
-                                        <b-form-group
-                                            :label="$t('DefaultCurrency')"
-                                        >
-                                            <!-- :disabled="true" -->
-                                            <v-select
-                                                v-model="setting.currency_id"
-                                                :reduce="(label) => label.value"
-                                                :placeholder="
-                                                    $t('Choose_Currency')
-                                                "
-                                                :options="
-                                                    currencies.map(
-                                                        (currencies) => ({
-                                                            label: currencies.name,
-                                                            value: currencies.id,
-                                                        })
-                                                    )
-                                                "
-                                            />
-                                        </b-form-group>
-                                    </b-col>
-
-                                    <!-- Email  -->
-                                    <b-col lg="4" md="4" sm="12">
-                                        <validation-provider
-                                            name="Email"
-                                            :rules="{ required: true }"
-                                            v-slot="validationContext"
-                                        >
-                                            <b-form-group
-                                                :label="
-                                                    $t('DefaultEmail') +
-                                                    ' ' +
-                                                    '*'
-                                                "
-                                            >
-                                                <b-form-input
-                                                    :state="
-                                                        getValidationState(
-                                                            validationContext
-                                                        )
-                                                    "
-                                                    aria-describedby="Email-feedback"
-                                                    label="Email"
-                                                    :placeholder="
-                                                        $t('DefaultEmail')
-                                                    "
-                                                    v-model="setting.email"
-                                                ></b-form-input>
-                                                <b-form-invalid-feedback
-                                                    id="Email-feedback"
-                                                    >{{
-                                                        validationContext
-                                                            .errors[0]
-                                                    }}</b-form-invalid-feedback
-                                                >
-                                            </b-form-group>
-                                        </validation-provider>
-                                    </b-col>
-
-                                    <!-- - Logo -->
-                                    <b-col lg="4" md="4" sm="12">
-                                        <validation-provider
-                                            name="Logo"
-                                            ref="Logo"
-                                            rules="mimes:image/*|size:200"
-                                        >
-                                            <b-form-group
-                                                slot-scope="{
-                                                    validate,
-                                                    valid,
-                                                    errors,
-                                                }"
-                                                :label="$t('ChangeLogo')"
-                                            >
-                                                <input
-                                                    :state="
-                                                        errors[0]
-                                                            ? false
-                                                            : valid
-                                                            ? true
-                                                            : null
-                                                    "
-                                                    :class="{
-                                                        'is-invalid':
-                                                            !!errors.length,
-                                                    }"
-                                                    @change="onFileSelected"
-                                                    label="Choose Logo"
-                                                    type="file"
-                                                />
-                                                <b-form-invalid-feedback
-                                                    id="Logo-feedback"
-                                                    >{{
-                                                        errors[0]
-                                                    }}</b-form-invalid-feedback
-                                                >
-                                            </b-form-group>
-                                        </validation-provider>
-                                    </b-col>
+                                    
 
                                     <!-- Company Name  -->
                                     <b-col lg="4" md="4" sm="12">
@@ -150,6 +45,46 @@
                                                     "
                                                     v-model="
                                                         setting.CompanyName
+                                                    "
+                                                ></b-form-input>
+                                                <b-form-invalid-feedback
+                                                    id="Company-feedback"
+                                                    >{{
+                                                        validationContext
+                                                            .errors[0]
+                                                    }}</b-form-invalid-feedback
+                                                >
+                                            </b-form-group>
+                                        </validation-provider>
+                                    </b-col>
+
+                                    <!-- Company Sologan  -->
+                                    <b-col lg="4" md="4" sm="12">
+                                        <validation-provider
+                                            name="Company Sologan"
+                                            :rules="{ required: true }"
+                                            v-slot="validationContext"
+                                        >
+                                            <b-form-group
+                                                :label="
+                                                    $t('CompanySologan') +
+                                                    ' ' +
+                                                    '*'
+                                                "
+                                            >
+                                                <b-form-input
+                                                    :state="
+                                                        getValidationState(
+                                                            validationContext
+                                                        )
+                                                    "
+                                                    aria-describedby="Company-feedback"
+                                                    label="Company Sologan"
+                                                    :placeholder="
+                                                        $t('CompanySologan')
+                                                    "
+                                                    v-model="
+                                                        setting.footer
                                                     "
                                                 ></b-form-input>
                                                 <b-form-invalid-feedback
@@ -203,56 +138,48 @@
                                         </validation-provider>
                                     </b-col>
 
+                                        <!-- - Logo -->
+                                    <b-col lg="4" md="4" sm="12">
+                                        <validation-provider
+                                            name="Logo"
+                                            ref="Logo"
+                                            rules="mimes:image/*|size:200"
+                                        >
+                                            <b-form-group
+                                                slot-scope="{
+                                                    validate,
+                                                    valid,
+                                                    errors,
+                                                }"
+                                                :label="$t('ChangeLogo')"
+                                            >
+                                                <input
+                                                    :state="
+                                                        errors[0]
+                                                            ? false
+                                                            : valid
+                                                            ? true
+                                                            : null
+                                                    "
+                                                    :class="{
+                                                        'is-invalid':
+                                                            !!errors.length,
+                                                    }"
+                                                    @change="onFileSelected"
+                                                    label="Choose Logo"
+                                                    type="file"
+                                                />
+                                                <b-form-invalid-feedback
+                                                    id="Logo-feedback"
+                                                    >{{
+                                                        errors[0]
+                                                    }}</b-form-invalid-feedback
+                                                >
+                                            </b-form-group>
+                                        </validation-provider>
+                                    </b-col>
+
                                    
-
-                                 
-                                 
-
-                                    <!-- Default Customer -->
-                                    <b-col lg="4" md="4" sm="12">
-                                        <b-form-group
-                                            :label="$t('DefaultCustomer')"
-                                        >
-                                            <v-select
-                                                v-model="setting.people_id"
-                                                :reduce="(label) => label.value"
-                                                :placeholder="
-                                                    $t('Choose_Customer')
-                                                "
-                                                :options="
-                                                    clients.map((clients) => ({
-                                                        label: clients.name,
-                                                        value: clients.id,
-                                                    }))
-                                                "
-                                            />
-                                        </b-form-group>
-                                    </b-col>
-
-                                    <!-- Default Warehouse -->
-                                    <b-col lg="4" md="4" sm="12">
-                                        <b-form-group
-                                            :label="$t('DefaultWarehouse')"
-                                        >
-                                            <v-select
-                                                v-model="setting.warehouse_id"
-                                                :reduce="(label) => label.value"
-                                                :placeholder="
-                                                    $t('Choose_Warehouse')
-                                                "
-                                                :options="
-                                                    warehouses.map(
-                                                        (warehouses) => ({
-                                                            label: warehouses.name,
-                                                            value: warehouses.id,
-                                                        })
-                                                    )
-                                                "
-                                            />
-                                        </b-form-group>
-                                    </b-col>
-
-                               
                                     <!-- Company Adress -->
                                     <b-col lg="12" md="12" sm="12">
                                         <validation-provider
@@ -310,171 +237,6 @@
             </b-form>
         </validation-observer>
 
-        <!-- expiry date  -->
-
-        <b-form @submit.prevent="Pharmacy" v-if="!isLoading">
-            <b-row class="mt-5">
-                <b-col lg="12" md="12" sm="12">
-                    <b-card no-body :header="$t('Pharmacy')">
-                        <b-card-body>
-                            <b-row>
-                                <b-col md="12">
-                                    <b-form-group>
-                                        <b-col md="4" class="mt-3 mb-3">
-                                            <label class="switch switch-primary mr-3"  >
-                                                {{ $t("Do_you_use_expiry_date")  }}
-                                                <input  type="checkbox" v-model="is_expiryDate_set" />
-                                                <span class="slider"></span>
-                                            </label>
-                                        </b-col>
-                                        <b-col md="4" class="mt-3 mb-3">
-                                            <label class="switch switch-primary mr-3" >
-                                                {{ $t("do_you_use_manufacture_date")}}
-                                                <input type="checkbox" v-model="is_manufactureDate_set" />
-                                                <span class="slider"></span>
-                                            </label>
-                                        </b-col>
-
-                                        <b-col md="4" class="mt-3 mb-3">
-                                            <label  class="switch switch-primary mr-3"  >
-                                                {{ $t("Do_you_use_batch_no") }}
-                                                <input type="checkbox" v-model="is_batch_no_set" />
-                                                <span class="slider"></span>
-                                            </label>
-                                        </b-col>
-
-                                        <b-button
-                                            variant="primary"
-                                            @click="Pharmacy()" >{{ $t("Submit") }}</b-button
-                                        >
-                                    </b-form-group>
-                                </b-col>
-                            </b-row>
-                        </b-card-body>
-                    </b-card>
-                </b-col>
-            </b-row>
-        </b-form>
-
-        <!--Imei start here  -->
-
-        <b-form @submit.prevent="Mobile" v-if="!isLoading">
-            <b-row class="mt-5">
-                <b-col lg="12" md="12" sm="12">
-                    <b-card no-body :header="$t('Mobile')">
-                        <b-card-body>
-                            <b-row>
-                                <b-col md="12">
-                                    <b-form-group>
-                                        <b-col md="4" class="mt-3 mb-3">
-                                            <label
-                                                class="switch switch-primary mr-3"
-                                            >
-                                                {{
-                                                    $t(
-                                                        "Do_you_use_imei_or_Serial_Number"
-                                                    )
-                                                }}
-                                                <input
-                                                    type="checkbox"
-                                                    v-model="is_unique_product_identifier_set"
-                                                />
-
-                                                <span class="slider"></span>
-                                            </label>
-                                        </b-col>
-
-                                        <b-row v-if="is_unique_product_identifier_set">
-
-                                            <!-- Identifier Number 1  -->
-                                            <b-col lg="4" md="4" sm="12">
-                                                <validation-provider name="identifier1"  v-slot="validationContext"  >
-                                                    <b-form-group :label="$t('identifier_number_1') +  ' ' +  '*'" >
-                                                        <b-form-input
-                                                            :state=" getValidationState( validationContext ) "
-                                                            aria-describedby="identifier1-feedback"
-                                                            label="identifier1"
-                                                            :placeholder=" $t('identifier_number_1')"
-                                                            v-model="identifier1"
-                                                        ></b-form-input>
-                                                        <b-form-invalid-feedback id="identifier1-feedback" >{{  validationContext .errors[0] }}</b-form-invalid-feedback >
-                                                    </b-form-group>
-                                                </validation-provider>
-                                            </b-col>
-
-                                            <!--  Identifier Number 2  -->
-                                            <b-col lg="4" md="4" sm="12">
-                                                <validation-provider name="identifier2"  v-slot="validationContext"  >
-                                                    <b-form-group :label="$t('identifier_number_2') +  ' ' +  '*'" >
-                                                        <b-form-input
-                                                            :state=" getValidationState( validationContext ) "
-                                                            aria-describedby="identifier2-feedback"
-                                                            label="identifier2"
-                                                            :placeholder=" $t('identifier_number_2')"
-                                                            v-model="identifier2"
-                                                        ></b-form-input>
-                                                        <b-form-invalid-feedback id="identifier2-feedback" >{{  validationContext .errors[0] }}</b-form-invalid-feedback >
-                                                    </b-form-group>
-                                                </validation-provider>
-                                            </b-col>
-                                            <!--  Identifier Number 3  -->
-                                            <b-col lg="4" md="4" sm="12">
-                                                <validation-provider name="identifier3"  v-slot="validationContext"  >
-                                                    <b-form-group :label="$t('identifier_number_3') +  ' ' +  '*'" >
-                                                        <b-form-input
-                                                            :state=" getValidationState( validationContext ) "
-                                                            aria-describedby="identifier3-feedback"
-                                                            label="identifier3"
-                                                            :placeholder=" $t('identifier_number_3')"
-                                                            v-model="identifier3"
-                                                        ></b-form-input>
-                                                        <b-form-invalid-feedback id="identifier3-feedback" >{{  validationContext .errors[0] }}</b-form-invalid-feedback >
-                                                    </b-form-group>
-                                                </validation-provider>
-                                            </b-col>
-
-                                        </b-row>
-
-                                        <b-button
-                                            variant="primary"
-                                            @click="Mobile()"
-                                            >{{ $t("Submit") }}</b-button
-                                        >
-                                    </b-form-group>
-                                </b-col>
-                            </b-row>
-                        </b-card-body>
-                    </b-card>
-                </b-col>
-            </b-row>
-        </b-form>
-
-        <!-- Imei End here -->
-
-
-             <!-- Clear Cache -->
-        <b-form @submit.prevent="Clear_Cache" v-if="!isLoading">
-            <b-row class="mt-5">
-                <b-col lg="12" md="12" sm="12">
-                    <b-card no-body :header="$t('Clear_Cache')">
-                        <b-card-body>
-                            <b-row>
-                                <b-col md="12">
-                                    <b-form-group>
-                                        <b-button
-                                            variant="primary"
-                                            @click="Clear_Cache()"
-                                            >{{ $t("Clear_Cache") }}</b-button
-                                        >
-                                    </b-form-group>
-                                </b-col>
-                            </b-row>
-                        </b-card-body>
-                    </b-card>
-                </b-col>
-            </b-row>
-        </b-form>
-        <!-- Clear Cache End here -->
     </div>
 </template>
 

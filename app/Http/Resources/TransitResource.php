@@ -35,7 +35,7 @@ class TransitResource extends JsonResource
             'quantity'      => $this->quantity,
             'status'        => $this->status,
             'description'   => $this->description,
-            'created_by'    => $this->user->name ?? null,
+            'created_by'    => $this->user->username ?? null,
         ];
     }
 }

@@ -37,8 +37,6 @@ const routes = [
             },
 
       
-
-            
             {
                 path: "/app/People",
                 component: () =>
@@ -60,6 +58,30 @@ const routes = [
                             ),
                     }
                    
+                ],
+            },
+
+
+              // Settings
+            {
+                path: "/app/settings",
+                component: () =>
+                    import(
+                        /* webpackChunkName: "settings" */ "./views/app/pages/settings"
+                    ),
+                redirect: "/app/settings/System_settings",
+
+                children: [
+
+                     // System Settings
+                    {
+                        name: "system_settings",
+                        path: "System_settings",
+                        component: () =>
+                            import(
+                                "./views/app/pages/settings/system_settings"
+                            ),
+                    },
                 ],
             },
 

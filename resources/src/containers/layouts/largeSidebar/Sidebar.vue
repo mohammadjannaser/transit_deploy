@@ -166,7 +166,7 @@ export default {
             if (currentParentUrl !== undefined || currentParentUrl !== null) {
                 this.selectedParentMenu = currentParentUrl.toLowerCase();
             } else {
-                this.selectedParentMenu = "dashboard";
+                this.selectedParentMenu = "transits";
             }
         },
         toggleSubMenu(e) {

@@ -238,6 +238,27 @@ const actions = {
         }
     },
 
+
+    // Add this action
+    fetchTransitDetails: async (context, transitId) => {
+        try {
+            const response = await axios.get(`transit/${transitId}`);
+            return response;
+        } catch (error) {
+            throw error;
+        }
+    },
+
+    // Also add this action to fetch journey logs separately if needed
+    fetchJourneyLogsForTransit: async (context, transitId) => {
+        try {
+            const response = await axios.get(`printTransit/${transitId}`);
+            return response;
+        } catch (error) {
+            throw error;
+        }
+    },
+
     updateServerParams({ commit }, newParams) {
         commit("UPDATE_SERVER_PARAMS", newParams);
     },

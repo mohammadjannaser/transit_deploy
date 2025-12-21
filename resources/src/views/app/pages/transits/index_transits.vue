@@ -113,6 +113,13 @@
                                     {{ $t("Show_Journey_Log") }}
                                 </b-dropdown-item>
 
+                                <!-- In the dropdown menu, add this item: -->
+                                <b-dropdown-item
+                                    @click="printTransit(props.row)">
+                                    <i class="nav-icon i-Printer font-weight-bold mr-2"></i>
+                                    {{ $t("Print_Transit_Info") }}
+                                </b-dropdown-item>
+
                                 <b-dropdown-item
                                     @click="Update_Transit(props.row)">
                                     <i class="nav-icon i-Pen-2 font-weight-bold mr-2"></i>
@@ -235,7 +242,25 @@
         </b-sidebar>
 
 
+        <!-- Print Transit Modal -->
+        <b-modal id="PrintTransitModal" size="xl" hide-footer>
+            <template #modal-header="{ close }">
+                <h5 class="modal-title">{{ $t('Print_Transit_Information') }}</h5>
+                <button type="button" class="close" @click="close" aria-label="Close">
+                    <span aria-hidden="true">×</span>
+                </button>
+            </template>
+            
+            <PrintTransit
+                v-if="transitToPrint"
+                :transit="transitToPrint"
+                :journeyLogs="journeyLogsToPrint"
+            />
+            
+        </b-modal>
          <!-- Add & Edit Transit -->
+
+         
         <CreateJourneyLog
             :transit="transit"
             :editmode="editmode"
@@ -266,14 +291,17 @@ import CreateJourneyLog from "./create_journey_log.vue";
 import * as CONSTANTS from './../../../../store/constants.js';
 import ShowJourneyLogs from "./show_journey_logs.vue"; // Add this import
 
+import PrintTransit from "./print_transit.vue";
 export default {
     metaInfo: {
-        title: "Users",
+        title: "Transits List",
     },
     components: {
         CreateTransit,
         CreateJourneyLog,
         ShowJourneyLogs,
+        PrintTransit,
+
     },
     data() {
         return {
@@ -317,6 +345,12 @@ export default {
                     width: "100px",
                 },
             ],
+
+            // Add this data property
+            printModalVisible: false,
+            transitToPrint: null,
+            journeyLogsToPrint: [],
+
             editmode: false,
             transit: null,
             journeyLog: null,
@@ -337,7 +371,7 @@ export default {
 
     computed: {
         ...mapGetters("transits", ["transits","stations", "isLoading", "serverParams","total_items","total_completed","total_pending"]),
-        ...mapGetters(["currentUserPermissions", "currentUser","dateFormat"]),
+        ...mapGetters(["currentUserPermissions", "currentUser","dateFormat","setting"]),
         CONSTANTS() {
             return CONSTANTS;
         },
@@ -355,13 +389,39 @@ export default {
             "deleteTransit",
             "setTransit",
             "clearJourneyLog", 
-            "updateServerParams", "deleteTransitBySelection"]),
+            "updateServerParams", 
+            "deleteTransitBySelection",
+            "fetchJourneyLogsForTransit",
+
+            ]),
 
         selectionChanged({ selectedRows }) {
             this.selectedIds = [];
             selectedRows.forEach((row, index) => {
                 this.selectedIds.push(row.id);
             });
+        },
+
+        // Add this method
+        async printTransit(transit) {
+            try {
+                this.isLoading = true;
+                this.transitToPrint = { ...transit };
+                
+                // Fetch journey logs for this transit
+                const response = await this.fetchJourneyLogsForTransit(transit.id);
+                console.log("Journey Logs Response:", response);
+                this.journeyLogsToPrint = response.data.journey_logs || [];
+                this.transitToPrint = response.data.transit;
+                
+                // Show print modal
+                this.$bvModal.show("PrintTransitModal");
+            } catch (error) {
+                console.error("Error fetching journey logs:", error);
+                this.makeToast("danger", this.$t("Failed_to_load_journey_logs"), this.$t("Error"));
+            } finally {
+                this.isLoading = false;
+            }
         },
 
         Reset_Filter() {

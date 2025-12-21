@@ -1,10 +1,8 @@
 <?php
 
-// use Database\Seeders\CategorySeeder;
-// use Database\Seeders\UnitSeeder;
+namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-
 
 class DatabaseSeeder extends Seeder
 {
@@ -13,13 +11,13 @@ class DatabaseSeeder extends Seeder
      *
      * @return void
      */
-    public function run()
+    public function run() : void
     {
 
         $this->call([
             ClientSeeder::class,
             CurrencySeeder::class,
-            Warehouse::class,
+            WarehouseSeeder::class,
             SettingSeeder::class,
             ServerSeeder::class,
             PermissionsSeeder::class,
@@ -27,7 +25,6 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             UserRoleSeeder::class,
             PermissionRoleSeeder::class,
-            // 'MoneyAccountsTableSeeder',
         ]);
      
     }

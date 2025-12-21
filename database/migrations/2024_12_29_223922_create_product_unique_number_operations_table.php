@@ -17,15 +17,26 @@ class CreateProductUniqueNumberOperationsTable extends Migration
     public function up()
     {
         Schema::create('product_unique_number_operations', function (Blueprint $table) {
-            $table->id();
-            $table->foreignIdFor(ProductUniqueNumber::class)->onUpdate('cascade')->onDelete('cascade');
-            $table->string('operation_type');
-            $table->unsignedInteger('operation_id');
-            $table->unsignedInteger('operation_details_id');
-            $table->string('operation_ref');
-            $table->string('note')->nullable();            
-            $table->timestamps();
-        });
+        $table->id();
+
+        // Foreign key column
+        $table->unsignedBigInteger('product_unique_number_id');
+
+        $table->string('operation_type');
+        $table->unsignedInteger('operation_id');
+        $table->unsignedInteger('operation_details_id');
+        $table->string('operation_ref');
+        $table->string('note')->nullable();
+        
+        // Foreign key constraint
+        $table->foreign('product_unique_number_id', 'fk_puno_product_unique_number')
+            ->references('id')->on('product_unique_numbers')
+            ->cascadeOnUpdate()
+            ->cascadeOnDelete();
+
+        $table->timestamps();
+    });
+
     }
 
     /**

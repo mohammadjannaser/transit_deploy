@@ -1,4 +1,6 @@
 <?php
+namespace Database\Seeders;
+
 
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
@@ -746,6 +748,10 @@ class PermissionsSeeder extends Seeder
 		[
 			'id'    => 178,
 			'name'  => 'delete_cargo',
+		],
+		[
+			'id'    => 179,
+			'name'  => 'view_owner_balance',
 		],
 
 		)

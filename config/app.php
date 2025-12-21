@@ -193,7 +193,6 @@ return [
         Maatwebsite\Excel\ExcelServiceProvider::class,
         Intervention\Image\ImageServiceProvider::class,
         Nwidart\Modules\LaravelModulesServiceProvider::class,
-        Macellan\Zip\ZipServiceProvider::class,
     ],
 
     /*

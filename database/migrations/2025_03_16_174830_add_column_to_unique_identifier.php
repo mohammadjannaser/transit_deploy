@@ -16,14 +16,34 @@ class AddColumnToUniqueIdentifier extends Migration
     public function up()
     {
         Schema::table('product_unique_number_operations', function (Blueprint $table) {
-            $table->string('custom_unique_number1')->index()->nullable();
-            $table->string('custom_unique_number2')->index()->nullable();
-            $table->string('custom_unique_number3')->index()->nullable();
-            $table->foreignIdFor(Warehouse::class)->onUpdate('cascade')->onDelete('cascade');
-            $table->foreignIdFor(Product::class)->onUpdate('cascade')->onDelete('cascade');
-            $table->unsignedBigInteger('product_variant_id')->nullable();
-            $table->boolean('is_exist')->default(true);
-        });
+    $table->string('custom_unique_number1')->index()->nullable();
+    $table->string('custom_unique_number2')->index()->nullable();
+    $table->string('custom_unique_number3')->index()->nullable();
+
+    // Foreign key columns
+    $table->integer('warehouse_id');
+    $table->integer('product_id');
+    $table->integer('product_variant_id')->nullable();
+
+    $table->boolean('is_exist')->default(true);
+
+    // Foreign key constraints
+    $table->foreign('warehouse_id', 'fk_puno_warehouse')
+        ->references('id')->on('warehouses')
+        ->cascadeOnUpdate()
+        ->cascadeOnDelete();
+
+    $table->foreign('product_id', 'fk_puno_product')
+        ->references('id')->on('products')
+        ->cascadeOnUpdate()
+        ->cascadeOnDelete();
+
+    $table->foreign('product_variant_id', 'fk_puno_variant')
+        ->references('id')->on('product_variants')
+        ->cascadeOnUpdate()
+        ->cascadeOnDelete();
+});
+
 
         
     }

@@ -1,5 +1,8 @@
 <?php
 
+namespace Database\Seeders;
+
+
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -25,6 +28,8 @@ class UserSeeder extends Seeder
                 'phone' => '0123456789',
                 'role_id' => 1,
                 'statut' => 1,
+                'is_all_moneyAccounts'=> 1,
+                'is_all_warehouses' => 1,
             )
         );
     }

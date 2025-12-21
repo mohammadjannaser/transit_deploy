@@ -29,7 +29,8 @@ class CreateTransferDetailsTable extends Migration {
 			$table->float('quantity', 10, 0);
 			$table->float('total', 10, 0);
 			$table->integer('purchase_unit_id')->nullable();
-			$table->foreignIdFor(Currency::class)->nullable()->onUpdate('cascade')->onDelete('cascade');
+			$table->integer('currency_id')->nullable();
+			$table->foreign('currency_id', 'currency_id_transfer')->references('id')->on('currencies')->onUpdate('RESTRICT')->onDelete('RESTRICT');
             $table->foreign('purchase_unit_id', 'unit_sale_id_transfer')->references('id')->on('units')->onUpdate('RESTRICT')->onDelete('RESTRICT');
 			$table->foreign('product_id', 'product_id_transfers')->references('id')->on('products')->onUpdate('RESTRICT')->onDelete('RESTRICT');
 			$table->foreign('product_variant_id', 'product_variant_id_transfer')->references('id')->on('product_variants')->onUpdate('RESTRICT')->onDelete('RESTRICT');

@@ -47,17 +47,6 @@
       0 => 'Maatwebsite\\Excel\\ExcelServiceProvider',
     ),
   ),
-  'macellan/laravel-zip' => 
-  array (
-    'aliases' => 
-    array (
-      'Zip' => 'Macellan\\Zip\\ZipFacade',
-    ),
-    'providers' => 
-    array (
-      0 => 'Macellan\\Zip\\ZipServiceProvider',
-    ),
-  ),
   'nesbot/carbon' => 
   array (
     'providers' => 
@@ -88,6 +77,17 @@
     'providers' => 
     array (
       0 => 'Nwidart\\Modules\\LaravelModulesServiceProvider',
+    ),
+  ),
+  'stechstudio/laravel-zipstream' => 
+  array (
+    'aliases' => 
+    array (
+      'Zip' => 'STS\\ZipStream\\Facades\\Zip',
+    ),
+    'providers' => 
+    array (
+      0 => 'STS\\ZipStream\\ZipStreamServiceProvider',
     ),
   ),
 );

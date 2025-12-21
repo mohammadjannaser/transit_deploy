@@ -1,5 +1,7 @@
 <?php
 
+namespace Database\Seeders;
+
 use Carbon\Carbon;
 use App\Enum\DateFormat;
 use Morilog\Jalali\Jalalian;
@@ -33,6 +35,7 @@ class SettingSeeder extends Seeder
                 'developed_by' => 'Elite Valley',
                 'logo' => 'logo-default.png',
                 'date_format' => DateFormat::HIJRI_SHAMSI,
+                'expiration_date' => Carbon::now()->addYears(1)->format('Y-m-d'),
             )
         );
 

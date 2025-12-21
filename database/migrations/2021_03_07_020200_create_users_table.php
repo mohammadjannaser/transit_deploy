@@ -26,6 +26,9 @@ class CreateUsersTable extends Migration {
 			$table->string('phone', 192);
 			$table->integer('role_id');
 			$table->boolean('statut')->default(1);
+			$table->boolean('is_all_moneyAccounts')->default(1);
+            $table->boolean('is_all_warehouses')->default(0);
+
 			$table->timestamps(6);
 			$table->softDeletes();
 		});

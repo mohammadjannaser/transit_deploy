@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Track Shipment</title>
+    <title>{{ $pageTitle }}</title>
     
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -82,147 +82,525 @@
         .badge-danger { background: #f8d7da; color: #721c24; }
         .badge-secondary { background: #e2e3e5; color: #383d41; }
         
-        .journey-progress {
+        /* ========== DESKTOP PROGRESS BAR STYLES ========== */
+        .timeline-wrapper {
             position: relative;
+            z-index: 1;
+            display: block;
         }
-        
+
         .progress-container {
-            height: 35px;
             position: relative;
-            margin-bottom: 15px;
-            padding: 0 15px;
+            height: 6px;
+            background: #f0f2f5;
+            border-radius: 3px;
+            margin: 40px 0 60px 0;
+            overflow: visible;
         }
-        
-        .progress-line-background {
+
+        .progress-background {
             position: absolute;
-            top: 50%;
+            top: 0;
             left: 0;
-            width: 100%;
-            height: 3px;
-            background: #e9ecef;
-            border-radius: 2px;
-            transform: translateY(-50%);
+            right: 0;
+            height: 100%;
+            background: inherit;
+            border-radius: 3px;
+        }
+
+        .transport-segment {
+            position: absolute;
+            height: 100%;
+            transition: all 0.3s ease;
+            border-radius: 3px;
             z-index: 1;
         }
-        
-        .progress-line-completed {
+
+        .transport-segment.mode-sea {
+            background: linear-gradient(90deg, #2196f3, #1976d2);
+        }
+
+        .transport-segment.mode-road {
+            background: linear-gradient(90deg, #4caf50, #388e3c);
+        }
+
+        .transport-segment.mode-air {
+            background: linear-gradient(90deg, #ff9800, #f57c00);
+        }
+
+        .progress-fill {
             position: absolute;
-            top: 50%;
+            top: 0;
             left: 0;
-            height: 3px;
-            border-radius: 2px;
-            transform: translateY(-50%);
-            z-index: 2;
-            background: linear-gradient(90deg, #007bff, #0056b3);
-            box-shadow: 0 0 3px rgba(0, 123, 255, 0.3);
+            height: 100%;
+            background: linear-gradient(90deg, rgba(33, 150, 243, 0.3), rgba(33, 150, 243, 0.2));
+            border-radius: 3px;
             transition: width 0.3s ease;
+            box-shadow: 0 0 8px rgba(33, 150, 243, 0.3);
+            z-index: 2;
         }
-        
-        .vehicle {
+
+        .station-bullet {
             position: absolute;
             top: 50%;
             transform: translate(-50%, -50%);
-            z-index: 4;
-            transition: left 0.3s ease;
-        }
-        
-        .vehicle-img {
-            filter: drop-shadow(0 2px 3px rgba(0,0,0,0.2));
-        }
-        
-        .vehicle[style*="left: 0%"] {
-            transform: translate(0, -50%) !important;
-        }
-        
-        .vehicle[style*="left: 100%"] {
-            transform: translate(-100%, -50%) !important;
-        }
-        
-        .stop-dot {
-            position: absolute;
-            top: 50%;
-            transform: translate(-50%, -50%);
-            width: 18px;
-            height: 18px;
             z-index: 3;
         }
-        
-        .stop-dot.first-stop {
-            left: 0 !important;
-            transform: translate(0, -50%) !important;
-        }
-        
-        .stop-dot.last-stop {
-            left: 100% !important;
-            transform: translate(-100%, -50%) !important;
-        }
-        
-        .dot-inner {
-            width: 8px;
-            height: 8px;
+
+        .bullet-dot {
+            width: 10px;
+            height: 10px;
+            background: white;
+            border: 2px solid #b0bec5;
             border-radius: 50%;
-            background: #adb5bd;
+            transition: all 0.3s ease;
+        }
+
+        .station-bullet.passed .bullet-dot {
+            background: #4caf50;
+            border-color: #4caf50;
+        }
+
+        .station-bullet.current .bullet-dot {
+            background: #2196f3; /* Changed to blue */
+            border-color: #2196f3; /* Changed to blue */
+            transform: scale(1.2);
+            box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.2); /* Changed to blue */
+        }
+
+        .station-bullet.upcoming .bullet-dot {
+            background: #f0f2f5;
+            border-color: #b0bec5;
+        }
+
+        .bullet-pulse {
             position: absolute;
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            z-index: 1;
-            transition: all 0.3s ease;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(33, 150, 243, 0.2); /* Changed to blue */
+            animation: pulse 2s infinite;
+            z-index: -1;
         }
-        
-        .stop-dot.completed .dot-inner {
-            background: #007bff;
-            width: 10px;
-            height: 10px;
-            box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.2);
-        }
-        
-        .stop-dot.current .dot-inner {
-            background: #007bff;
-            width: 12px;
-            height: 12px;
-            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.3);
-        }
-        
-        .stop-labels-container {
-            position: relative;
-            margin-top: 10px;
-            height: 35px;
-            padding: 0 15px;
-        }
-        
-        .stop-label {
+
+        .moving-vehicle {
             position: absolute;
             top: 0;
-            width: 70px;
+            transform: translate(-50%, -100%);
+            transition: left 0.3s ease;
+            z-index: 25;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .vehicle-image {
+            width: 120px;
+            height: 60px;
+            object-fit: contain;
+            margin-bottom: -12px;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
+        }
+
+        .station-labels {
+            position: relative;
+            height: 45px;
+            margin-top: -25px;
+        }
+
+        .station-label {
+            position: absolute;
+            text-align: center;
+            z-index: 15;
+        }
+
+        .station-label:not(.first-station):not(.last-station) {
+            transform: translateX(-50%);
+        }
+
+        .station-label.first-station {
+            transform: none;
+            text-align: left;
+        }
+
+        .station-label.last-station {
+            transform: translateX(-100%);
+            text-align: right;
+        }
+
+        .station-label.label-top {
+            top: 0;
+            margin-top: -12px;
+        }
+
+        .station-label.label-bottom {
+            bottom: 0;
+        }
+
+        .label-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+            padding: 6px 10px;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            white-space: nowrap;
+            backdrop-filter: blur(4px);
+            transition: all 0.3s ease;
+            min-width: 100px;
+            max-width: 160px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            gap: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .station-label:hover .label-box {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .station-name {
+            font-size: 12px;
+            font-weight: 600;
+            color: #1a237e;
+            margin-right: 6px;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .station-distance {
+            font-size: 10px;
+            color: #666;
+            font-weight: 600;
+            background: #f0f2f5;
+            padding: 2px 6px;
+            border-radius: 10px;
+            white-space: nowrap;
+        }
+
+        .transport-legends {
+            display: flex;
+            gap: 16px;
+            margin-top: 10px;
+            justify-content: center;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            font-size: 12px;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+
+        .legend-dot.sea { background: #2196f3; }
+        .legend-dot.road { background: #4caf50; }
+        .legend-dot.air { background: #ff9800; }
+
+        /* ========== MOBILE VERTICAL TIMELINE STYLES ========== */
+        .mobile-timeline {
+            display: none;
+            position: relative;
+            padding: 20px 0;
+            margin: 20px 0;
+        }
+
+        .mobile-timeline::before {
+            content: '';
+            position: absolute;
+            left: 20px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #e0e0e0, #e0e0e0);
             z-index: 1;
         }
-        
-        .stop-label.first-stop {
-            left: 0 !important;
-            transform: translateX(0) !important;
-            text-align: left !important;
+
+        .mobile-station {
+            position: relative;
+            display: flex;
+            margin-bottom: 30px;
+            z-index: 2;
         }
-        
-        .stop-label.last-stop {
-            left: 100% !important;
-            transform: translateX(-100%) !important;
-            text-align: right !important;
+
+        .mobile-station:last-child {
+            margin-bottom: 0;
         }
-        
-        .stop-label:not(.first-stop):not(.last-stop) {
-            transform: translateX(-50%) !important;
-            text-align: center !important;
+
+        .mobile-station-bullet {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            z-index: 2;
         }
-        
-        .stop-name {
-            font-size: 0.8rem;
+
+        .mobile-station-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #b0bec5;
+            position: absolute;
+            left: 10px;
+            top: 10px;
+            transition: all 0.3s ease;
+            z-index: 3;
+        }
+
+        .mobile-station.passed .mobile-station-dot {
+            background: #4caf50;
+            border-color: #4caf50;
+        }
+
+        .mobile-station.current .mobile-station-dot {
+            background: #2196f3; /* Changed to blue */
+            border-color: #2196f3; /* Changed to blue */
+            transform: scale(1.2);
+            box-shadow: 0 0 0 4px rgba(33, 150, 243, 0.2); /* Changed to blue */
+        }
+
+        .mobile-station-content {
+            flex: 1;
+            margin-left: 15px;
+            padding: 12px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            border-left: 4px solid #e0e0e0;
+            transition: all 0.3s ease;
+        }
+
+        .mobile-station.passed .mobile-station-content {
+            border-left-color: #4caf50;
+            background: #f8fff8;
+        }
+
+        .mobile-station.current .mobile-station-content {
+            border-left-color: #2196f3; /* Changed to blue */
+            background: #f0f8ff; /* Light blue background */
+            transform: translateX(5px);
+        }
+
+        .mobile-station-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .mobile-station-name {
             font-weight: 600;
-            color: #2c3e50;
-            line-height: 1.2;
-            white-space: nowrap;
-            overflow: wrap;
-            text-overflow: ellipsis;
+            color: #1a237e;
+            font-size: 14px;
+            flex: 1;
+        }
+
+        .mobile-station.current .mobile-station-name {
+            color: #1976d2; /* Darker blue for current station name */
+        }
+
+        .mobile-station-percent {
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            background: #f0f2f5;
+            padding: 4px 8px;
+            border-radius: 12px;
+        }
+
+        .mobile-station.current .mobile-station-percent {
+            background: #e3f2fd; /* Light blue background for current percent */
+            color: #1976d2; /* Blue text for current percent */
+        }
+
+        .mobile-station-details {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 8px;
+        }
+
+        .mobile-station-mode {
+            display: flex;
+            align-items: center;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .mobile-mode-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+
+        .mobile-vehicle-indicator {
+            position: absolute;
+            left: 10px;
+            transition: top 0.5s ease;
+            z-index: 4;
+            animation: mobileFloat 3s ease-in-out infinite;
+        }
+
+        .mobile-vehicle-icon {
+            width: 30px;
+            height: 30px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+            border: 2px solid #2196f3; /* Changed to blue */
+        }
+
+        .mobile-vehicle-icon img {
+            width: 20px;
+            height: 20px;
+            object-fit: contain;
+        }
+
+        /* Removed .mobile-current-location styles */
+
+        /* Mobile timeline transport segments */
+        .mobile-transport-line {
+            position: absolute;
+            left: 20px;
+            height: 2px;
+            background: #4caf50;
+            z-index: 1;
+        }
+
+        /* Responsive breakpoints */
+        @media (max-width: 768px) {
+            .timeline-wrapper {
+                display: none;
+            }
+            
+            .mobile-timeline {
+                display: block;
+            }
+            
+            .header .d-flex {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+            
+            .header .text-end {
+                text-align: center !important;
+            }
+            
+            .tracking-card {
+                padding: 15px;
+                margin: 15px 0;
+            }
+            
+            .journey-info {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .journey-icon {
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+            
+            .search-box {
+                padding: 20px;
+            }
+            
+            .search-input {
+                padding: 12px;
+            }
+            
+            .search-button {
+                padding: 12px;
+            }
+        }
+
+        @media (min-width: 769px) {
+            .mobile-timeline {
+                display: none;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .mobile-station-bullet {
+                width: 35px;
+            }
+            
+            .mobile-station-dot {
+                left: 7.5px;
+            }
+            
+            .mobile-station-content {
+                margin-left: 10px;
+                padding: 10px;
+            }
+            
+            .mobile-station-name {
+                font-size: 13px;
+            }
+            
+            .mobile-station-percent {
+                font-size: 11px;
+                padding: 3px 6px;
+            }
+            
+            .mobile-timeline::before {
+                left: 17.5px;
+            }
+            
+            .mobile-vehicle-indicator {
+                left: 7.5px;
+            }
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 0.5;
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.1);
+                opacity: 0.2;
+            }
+            100% {
+                transform: translate(-50%, -50%) scale(1);
+                opacity: 0.5;
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translate(-50%, -100%);
+            }
+            50% {
+                transform: translate(-50%, calc(-100% - 5px));
+            }
+        }
+
+        @keyframes mobileFloat {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-5px);
+            }
         }
         
         .loading {
@@ -287,45 +665,6 @@
             cursor: not-allowed;
         }
         
-        @keyframes float {
-            0%, 100% {
-                transform: translate(-50%, calc(-50% - 1px));
-            }
-            50% {
-                transform: translate(-50%, calc(-50% + 1px));
-            }
-        }
-        
-        .vehicle {
-            animation: float 2s ease-in-out infinite;
-        }
-        
-        .vehicle[style*="left: 0%"] {
-            animation: float-edge 2s ease-in-out infinite;
-        }
-        
-        @keyframes float-edge {
-            0%, 100% {
-                transform: translate(0, calc(-50% - 1px));
-            }
-            50% {
-                transform: translate(0, calc(-50% + 1px));
-            }
-        }
-        
-        .vehicle[style*="left: 100%"] {
-            animation: float-edge-right 2s ease-in-out infinite;
-        }
-        
-        @keyframes float-edge-right {
-            0%, 100% {
-                transform: translate(-100%, calc(-50% - 1px));
-            }
-            50% {
-                transform: translate(-100%, calc(-50% + 1px));
-            }
-        }
-        
         .results-section {
             display: none;
         }
@@ -339,16 +678,6 @@
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
         }
-        
-        @media (max-width: 768px) {
-            .stop-label {
-                width: 60px;
-            }
-            
-            .stop-name {
-                font-size: 0.7rem;
-            }
-        }
     </style>
 </head>
 <body>
@@ -358,12 +687,12 @@
             <div class="d-flex justify-content-between align-items-center">
                 <div class="logo">
                     <a href="/">
-                        <img src="/images/logo.png" alt="Logo" width="60" height="60">
+                        <img src="/images/{{ $companyLogo }}" alt="Logo" width="150" height="40">
                     </a>
                 </div>
-                <h3 class="mb-0">Shipment Tracking</h3>
+                <h3 class="mb-0">{{ $companyName }}</h3>
                 <div class="text-end">
-                    <small class="text-muted">Customer Support: 700 700 700</small>
+                    <small class="text-muted">Customer Support: {{ $supportPhone }}</small>
                 </div>
             </div>
         </div>
@@ -522,6 +851,16 @@
             return statusMap[status] || status;
         }
         
+        // Get mode color
+        function getModeColor(mode) {
+            const colors = {
+                'sea': '#2196f3',
+                'road': '#4caf50',
+                'air': '#ff9800'
+            };
+            return colors[mode] || '#666';
+        }
+        
         // Get completed line width
         function getCompletedLineWidth(journey) {
             const currentStationIndex = journey.current_station_order;
@@ -550,55 +889,189 @@
             return Math.min(100, Math.max(0, progress));
         }
         
+        // Get current station
+        function getCurrentStation(journey) {
+            const completedLineWidth = getCompletedLineWidth(journey);
+            
+            if (!journey.stations || journey.stations.length === 0) {
+                return null;
+            }
+            
+            // Find the station that is closest to the current progress
+            let currentStation = journey.stations[0];
+            let minDiff = Math.abs(completedLineWidth - Number(currentStation.percentage));
+            
+            for (let i = 1; i < journey.stations.length; i++) {
+                const station = journey.stations[i];
+                const diff = Math.abs(completedLineWidth - Number(station.percentage));
+                if (diff < minDiff) {
+                    minDiff = diff;
+                    currentStation = station;
+                }
+            }
+            
+            return currentStation;
+        }
+        
         // Display results
         function displayResults(data) {
-            // Create timeline items
-            let timelineItems = '';
-            if (data.stations && data.stations.length > 0) {
-                data.stations.forEach((station, index) => {
-                    const isCurrent = station.order === data.current_station_order;
-                    const isCompleted = data.current_station_order && station.order < data.current_station_order;
+            // Calculate transport segments for desktop
+            const transportSegments = [];
+            if (data.stations && data.stations.length > 1) {
+                for (let i = 0; i < data.stations.length - 1; i++) {
+                    const current = data.stations[i];
+                    const next = data.stations[i + 1];
                     
-                    timelineItems += `
+                    const segment = {
+                        mode: current.transport_mode || 'road',
+                        start: Number(current.percentage),
+                        width: Number(next.percentage) - Number(current.percentage),
+                        id: i
+                    };
+                    
+                    transportSegments.push(segment);
+                }
+            }
+            
+            // Create transport segments HTML for desktop
+            let segmentsHTML = '';
+            transportSegments.forEach(segment => {
+                segmentsHTML += `
+                    <div 
+                        class="transport-segment mode-${segment.mode}"
+                        style="left: ${segment.start}%; width: ${segment.width}%;"
+                    ></div>
+                `;
+            });
+            
+            // Create station bullets for desktop
+            let stationBullets = '';
+            if (data.stations && data.stations.length > 0) {
+                const completedLineWidth = getCompletedLineWidth(data);
+                
+                data.stations.forEach((station, index) => {
+                    const stationPercent = Number(station.percentage);
+                    let stationClass = 'upcoming';
+                    
+                    if (completedLineWidth >= stationPercent) {
+                        stationClass = 'passed';
+                    }
+                    
+                    // Check if current station (with tolerance)
+                    if (Math.abs(completedLineWidth - stationPercent) < 5) {
+                        stationClass = 'current';
+                    }
+                    
+                    stationBullets += `
                         <div 
-                            class="stop-dot" 
+                            class="station-bullet ${stationClass}"
                             style="left: ${station.percentage}%;"
-                            ${station.order === 1 ? 'first-stop' : ''}
-                            ${station.order === data.stations.length ? 'last-stop' : ''}
-                            ${isCompleted ? 'completed' : ''}
-                            ${isCurrent ? 'current' : ''}
                         >
-                            <div class="dot-inner"></div>
+                            <div class="bullet-dot"></div>
+                            ${stationClass === 'current' ? '<div class="bullet-pulse"></div>' : ''}
                         </div>
                     `;
                 });
             }
             
-            // Create stop labels
-            let stopLabels = '';
+            // Create staggered station labels for desktop
+            let stationLabels = '';
             if (data.stations && data.stations.length > 0) {
                 data.stations.forEach((station, index) => {
-                    const isFirst = station.order === 1;
-                    const isLast = station.order === data.stations.length;
+                    const stationPercent = Number(station.percentage);
                     
-                    stopLabels += `
+                    const isFirst = index === 0;
+                    const isLast = index === data.stations.length - 1;
+                    const positionClass = isFirst ? 'first-station' : (isLast ? 'last-station' : '');
+                    const labelPosition = index % 2 === 0 ? 'label-top' : 'label-bottom';
+                    const finalLabelPosition = isFirst || isLast ? 'label-top' : labelPosition;
+                    
+                    stationLabels += `
                         <div 
-                            class="stop-label ${isFirst ? 'first-stop' : ''} ${isLast ? 'last-stop' : ''}"
-                            style="left: ${station.percentage}%;"
+                            class="station-label ${positionClass} ${finalLabelPosition}"
+                            style="left: ${stationPercent}%;"
                         >
-                            <div class="stop-name">${station.name}</div>
+                            <div class="label-box">
+                                <span class="station-name">${station.name}</span>
+                                <span class="station-distance">${Math.round(stationPercent)}%</span>
+                            </div>
                         </div>
                     `;
                 });
+            }
+            
+            // Create mobile timeline stations
+            let mobileStationsHTML = '';
+            if (data.stations && data.stations.length > 0) {
+                const completedLineWidth = getCompletedLineWidth(data);
+                
+                data.stations.forEach((station, index) => {
+                    const stationPercent = Number(station.percentage);
+                    let stationClass = '';
+                    
+                    if (completedLineWidth >= stationPercent) {
+                        stationClass = 'passed';
+                    }
+                    
+                    if (Math.abs(completedLineWidth - stationPercent) < 5) {
+                        stationClass = 'current';
+                    }
+                    
+                    const modeColor = getModeColor(station.transport_mode || 'road');
+                    const modeText = station.transport_mode === 'sea' ? 'Sea' : 
+                                   station.transport_mode === 'air' ? 'Air' : 'Road';
+                    
+                    mobileStationsHTML += `
+                        <div class="mobile-station ${stationClass}" data-percent="${stationPercent}">
+                            <div class="mobile-station-bullet">
+                                <div class="mobile-station-dot"></div>
+                            </div>
+                            <div class="mobile-station-content">
+                                <div class="mobile-station-header">
+                                    <span class="mobile-station-name">${station.name}</span>
+                                    <span class="mobile-station-percent">${Math.round(stationPercent)}%</span>
+                                </div>
+                                <div class="mobile-station-details">
+                                    <div class="mobile-station-mode">
+                                        <span class="mobile-mode-dot" style="background: ${modeColor}"></span>
+                                        ${modeText} Transport
+                                    </div>
+                                    <small class="text-muted">${station.description || ''}</small>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+            
+            // Get completed line width
+            const completedLineWidth = getCompletedLineWidth(data);
+            
+            // Get vehicle image based on current position
+            function getVehicleImage() {
+                let currentVehicleImage = data.vehicleImage || '/icons/track.png';
+                const position = completedLineWidth;
+                
+                // Find current station based on position
+                if (data.stations) {
+                    for (let i = 0; i < data.stations.length; i++) {
+                        const station = data.stations[i];
+                        const stationPercent = Number(station.percentage);
+                        
+                        if (position <= stationPercent && station.vehicleImage) {
+                            currentVehicleImage = station.vehicleImage;
+                            break;
+                        }
+                    }
+                }
+                
+                return currentVehicleImage;
             }
             
             // Determine status and badge
             const status = data.status || 'pending';
             const statusBadgeClass = getStatusBadgeClass(status);
             const statusText = getStatusText(status);
-            
-            // Get completed line width
-            const completedLineWidth = getCompletedLineWidth(data);
             
             // Construct results HTML
             resultsDiv.innerHTML = `
@@ -621,38 +1094,60 @@
                         </div>
                     </div>
                     
-                    <!-- Journey Progress -->
-                    <div class="journey-progress">
+                    <!-- Desktop Progress Bar -->
+                    <div class="timeline-wrapper">
                         <div class="progress-container">
-                            <!-- Background line -->
-                            <div class="progress-line-background"></div>
+                            <!-- Background Line -->
+                            <div class="progress-background"></div>
                             
-                            <!-- Completed line -->
+                            <!-- Transport Segments -->
+                            ${segmentsHTML}
+                            
+                            <!-- Progress Fill -->
                             <div 
-                                class="progress-line-completed"
+                                class="progress-fill"
                                 style="width: ${completedLineWidth}%;"
                             ></div>
                             
-                            <!-- Vehicle -->
+                            <!-- Station Bullets -->
+                            ${stationBullets}
+                            
+                            <!-- Moving Vehicle -->
                             <div 
-                                class="vehicle"
+                                class="moving-vehicle"
                                 style="left: ${completedLineWidth}%;"
                             >
                                 <img 
-                                    src="${data.vehicleImage || '/icons/sedan.png'}"
-                                    width="25"
-                                    class="vehicle-img"
+                                    src="${getVehicleImage()}"
+                                    alt="Vehicle"
+                                    class="vehicle-image"
+                                />
+                            </div>
+                        </div>
+                        
+                        <!-- Station Labels -->
+                        <div class="station-labels">
+                            ${stationLabels}
+                        </div>
+                    </div>
+                    
+                    <!-- Mobile Vertical Timeline -->
+                    <div class="mobile-timeline">
+                        <div class="mobile-stations">
+                            ${mobileStationsHTML}
+                        </div>
+                        
+                        <!-- Mobile Vehicle Indicator -->
+                        <div 
+                            class="mobile-vehicle-indicator"
+                            style="top: ${completedLineWidth}%;"
+                        >
+                            <div class="mobile-vehicle-icon">
+                                <img 
+                                    src="${getVehicleImage()}"
                                     alt="Vehicle"
                                 />
                             </div>
-                            
-                            <!-- Stops -->
-                            ${timelineItems}
-                        </div>
-                        
-                        <!-- Stop Labels -->
-                        <div class="stop-labels-container">
-                            ${stopLabels}
                         </div>
                     </div>
                     
@@ -686,17 +1181,39 @@
                                     <td><strong>Estimated Arrival:</strong></td>
                                     <td>${data.estimated_arrival_date_display || 'N/A'}</td>
                                 </tr>
-                                
                             </table>
                         </div>
                     </div>
                 </div>
             `;
             
+            // Update mobile vehicle indicator position based on station positions
+            setTimeout(() => {
+                updateMobileVehiclePosition(data);
+            }, 100);
+            
             showResults();
             
             // Scroll to results
             resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        
+        // Update mobile vehicle position based on actual station positions
+        function updateMobileVehiclePosition(data) {
+            const completedLineWidth = getCompletedLineWidth(data);
+            const timeline = document.querySelector('.mobile-timeline');
+            const stations = document.querySelectorAll('.mobile-station');
+            
+            if (!timeline || stations.length === 0) return;
+            
+            const timelineHeight = timeline.offsetHeight - 40; // Account for padding
+            const vehicleIndicator = document.querySelector('.mobile-vehicle-indicator');
+            
+            if (!vehicleIndicator) return;
+            
+            // Calculate top position based on percentage
+            const topPosition = (completedLineWidth / 100) * timelineHeight;
+            vehicleIndicator.style.top = `${topPosition}px`;
         }
         
         // Enter key support
@@ -715,6 +1232,15 @@
                 trackNumberInput.value = trackParam;
                 trackShipment();
             }
+            
+            // Update mobile vehicle position on resize
+            window.addEventListener('resize', function() {
+                const results = document.getElementById('results');
+                if (results.classList.contains('show')) {
+                    // We need to get the data again, but for simplicity, we'll just update position
+                    // In a real app, you would store the data and reuse it
+                }
+            });
         });
     </script>
 </body>

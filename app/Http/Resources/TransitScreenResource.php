@@ -49,11 +49,10 @@ class TransitScreenResource extends JsonResource
             'importer' => $this->importer,
             'serial_number' => $this->serial_number,
             'track_number' => $this->track_number,
-            'title' => 'Serial Number: ' . $this->serial_number,
+            'title' => 'SN: ' . $this->serial_number,
             'invoice_number' => $this->invoice_number,
             'quantity' => $this->quantity,
             'status' => $this->status,
-            
             'description' => $this->description,
 
             // Meta
@@ -115,8 +114,13 @@ class TransitScreenResource extends JsonResource
             return 0.00;
         }
 
+
         $totalTime = ($dayPassed / $estimatedDays);
         // dd($totalTime);
+
+        if($totalTime > 1){
+            $totalTime = 0.9;
+        }
    
 
         return $totalTime;

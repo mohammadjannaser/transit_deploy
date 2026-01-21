@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Setting;
 use App\Models\Station;
 use App\Models\Transit;
 use Illuminate\Http\Request;
@@ -18,7 +19,17 @@ class TrackController extends BaseController
 
     public function viewTracking()
     {
-        return view('setup.tracking');
+
+        $setting = Setting::first();
+
+        $data = [
+            'pageTitle' => $setting->CompanyName,
+            'companyName' => $setting->CompanyName,
+            'companyLogo' => $setting->logo,
+            'supportPhone' => $setting->CompanyPhone,
+        ];
+
+        return view('tracking', $data);
     }
 
 /**

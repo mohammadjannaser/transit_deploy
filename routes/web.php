@@ -32,7 +32,9 @@ Route::get('/runCommands', [UpdateController::class, 'runCommands'])->name('runC
 
 // Tracking routes
 Route::prefix('tracking')->group(function () {
-    Route::get('/{any?}', fn() => view('tracking'))->where('any', '.*')->name('tracking');
+     Route::get('/{any?}', [TrackController::class, 'viewTracking'])
+        ->where('any', '.*')
+        ->name('tracking');
     Route::post('/search', [TrackController::class, 'track'])->name('tracking.search');
 });
 

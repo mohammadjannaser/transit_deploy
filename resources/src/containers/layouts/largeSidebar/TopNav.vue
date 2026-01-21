@@ -4,9 +4,7 @@
             <router-link to="/app/transits">
                 <img
                     :src="'/images/' + currentUser.logo"
-                    alt
-                    width="60"
-                    height="60"
+                    
                 />
             </router-link>
         </div>

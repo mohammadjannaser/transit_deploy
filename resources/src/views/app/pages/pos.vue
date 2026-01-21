@@ -20,10 +20,7 @@
                                     <router-link to="/app/transits">
                                         <img
                                             :src="'/images/' + currentUser.logo"
-                                            alt
-                                            width="40"
-                                            height="40"
-                                            class="rounded-circle"
+                                            style="height: 40px; width: 200px;"
                                         />
                                     </router-link>
                                 </div>
@@ -33,7 +30,6 @@
                                 </div>
                             </div>
                             <div class="header-right">
-                                
                                 <i class="i-Full-Screen header-icon" @click="handleFullScreen"></i>
                             </div>
                         </div>
@@ -41,26 +37,27 @@
 
                         <!-- ================= STATIONS TIMELINE ================= -->
                         <div class="journeys-section route-overview-section">
-                            <div class="section-header">
-                                <h5>Route Overview</h5>
-                                <div class="transport-legends">
-                                    <div class="legend-item">
-                                        <div class="legend-dot sea"></div>
-                                        <span>Sea</span>
-                                    </div>
-                                    <div class="legend-item">
-                                        <div class="legend-dot road"></div>
-                                        <span>Road</span>
-                                    </div>
-                                    <div class="legend-item">
-                                        <div class="legend-dot air"></div>
-                                        <span>Air</span>
-                                    </div>
-                                </div>
-                            </div>
-                            
                             <div class="journey-item">
                                 <div class="journey-card route-overview-card">
+                                    <!-- Section Header -->
+                                    <div class="section-header">
+                                        <h5>Route Overview</h5>
+                                        <div class="transport-legends">
+                                            <div class="legend-item">
+                                                <div class="legend-dot sea"></div>
+                                                <span>Sea</span>
+                                            </div>
+                                            <div class="legend-item">
+                                                <div class="legend-dot road"></div>
+                                                <span>Road</span>
+                                            </div>
+                                            <div class="legend-item">
+                                                <div class="legend-dot air"></div>
+                                                <span>Air</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
                                     <!-- Main Timeline -->
                                     <div class="timeline-wrapper">
                                         <!-- Progress Container -->
@@ -104,14 +101,12 @@
                                                 :style="{ left: vehiclePosition + '%' }"
                                                 :class="getCurrentVehicleMode()"
                                             >
-                                                
-                                           
                                                 <img 
                                                     v-if="getVehicleImage()"
                                                     :src="getVehicleImage()" 
                                                     alt="Vehicle"
                                                     class="vehicle-image"
-                                                    />
+                                                />
                                             </div>
                                         </div>
                                         
@@ -121,11 +116,12 @@
                                                 v-for="(station, index) in stations" 
                                                 :key="'label-' + index"
                                                 class="station-label"
+                                                :class="getLabelPositionClass(index)"
                                                 :style="{ left: station.percentage + '%' }"
                                             >
                                                 <div class="label-box">
-                                                    <div class="station-name">{{ station.name }}</div>
-                                                    <div class="station-distance">{{ Math.round(station.percentage) }}%</div>
+                                                    <span class="station-name">{{ station.name }}</span>
+                                                    <span class="station-distance">{{ Math.round(station.percentage) }}%</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -139,19 +135,21 @@
                         <div class="journeys-section">
                             <div class="section-header">
                                 <h5>Active Shipments</h5>
-                                <span class="badge badge-primary">{{ journeys.length }} Active</span>
+                                <div class="header-right-info">
+                                    <span class="badge badge-primary">{{ journeys.length }} Active</span>
+                                    
+                                </div>
                             </div>
                             
-                            <div class="journeys-list">
+                            <transition-group name="journey-rotate" tag="div" class="journeys-list">
                                 <div 
-                                    v-for="journey in journeys" 
+                                    v-for="journey in displayedJourneys" 
                                     :key="journey.id" 
                                     class="journey-item"
                                 >
                                     <div class="journey-card">
                                         <!-- Journey Header -->
                                         <div class="journey-header">
-                                            
                                             <div class="journey-info">
                                                 <h6 class="journey-title">{{ journey.title }}</h6>
                                                 <div class="journey-meta">
@@ -175,9 +173,6 @@
                                         
                                         <!-- Journey Progress -->
                                         <div class="journey-progress">
-                                            <!-- Current Mode -->
-                                            
-                                            
                                             <!-- Progress Bar -->
                                             <div class="progress-bar">
                                                 <!-- Background -->
@@ -231,12 +226,10 @@
                                                     :style="{ width: getJourneyProgress(journey) + '%' }"
                                                 ></div>
                                             </div>
-                                            
-                                        
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            </transition-group>
                         </div>
                         <!-- ================= END JOURNEYS LIST ================= -->
 
@@ -261,9 +254,12 @@ export default {
             currentLang: "",
             isLoading: true,
             journeys: [],
+            displayedJourneys: [], // New array for displayed/rotated journeys
             vehiclePosition: 0,
             vehicleTimer: null,
-            currentStationIndex: 0
+            rotationTimer: null, // New timer for rotation
+            currentStationIndex: 0,
+            rotationIndex: 0 // Tracks rotation state
         };
     },
 
@@ -304,10 +300,40 @@ export default {
         if (this.vehicleTimer) {
             clearInterval(this.vehicleTimer);
         }
+        if (this.rotationTimer) {
+            clearInterval(this.rotationTimer);
+        }
     },
 
     methods: {
         ...mapActions(["changeSidebarProperties", "logout"]),
+
+        // New method to rotate journeys
+        rotateJourneys() {
+            if (this.journeys.length === 0) return;
+            
+            // Rotate the array: move last to first
+            const rotated = [...this.displayedJourneys];
+            const lastItem = rotated.pop(); // Remove last item
+            rotated.unshift(lastItem); // Add it to the beginning
+            
+            this.displayedJourneys = rotated;
+            this.rotationIndex = (this.rotationIndex + 1) % this.journeys.length;
+        },
+
+        // Initialize the rotation
+        startRotation() {
+            if (this.rotationTimer) clearInterval(this.rotationTimer);
+            
+            // Initialize with original order
+            this.displayedJourneys = [...this.journeys];
+            this.rotationIndex = 0;
+            
+            // Rotate every 10 seconds
+            this.rotationTimer = setInterval(() => {
+                this.rotateJourneys();
+            }, 10000);
+        },
 
         getStatusClass(status) {
             const classes = {
@@ -405,34 +431,23 @@ export default {
 
         getVehicleImage() {
             const position = this.vehiclePosition;
-            
-            // Find the nearest station based on vehicle position
-            let nearestStation = null;
-            let minDistance = Infinity;
-            
-            for (const station of this.stations) {
-                const distance = Math.abs(position - Number(station.percentage));
-                if (distance < minDistance) {
-                    minDistance = distance;
-                    nearestStation = station;
+
+            let activeStation = null;
+
+            for (let i = 0; i < this.stations.length; i++) {
+                const stationPercent = Number(this.stations[i].percentage);
+
+                if (position >= stationPercent) {
+                    activeStation = this.stations[i];
+                } else {
+                    break;
                 }
             }
-            
-            // Return vehicleImage from the nearest station if it exists
-            if (nearestStation && nearestStation.vehicleImage) {
-                console.log("vehicle image",nearestStation.vehicleImage);
-                return nearestStation.vehicleImage;
+
+            if (activeStation && activeStation.vehicleImage) {
+                return activeStation.vehicleImage;
             }
-            
-            
-            // Fallback: find which segment we're in and return mode-based icon
-            for (const segment of this.transportSegments) {
-                if (position >= segment.start && position <= segment.start + segment.width) {
-                    // Return a default image based on transport mode
-                    return segment.vehicleImage;
-                }
-            }
-            
+
             return null;
         },
         
@@ -487,6 +502,12 @@ export default {
             return segments;
         },
 
+        // New method for staggering station labels
+        getLabelPositionClass(index) {
+            // Alternate between top and bottom positions
+            return index % 2 === 0 ? 'label-top' : 'label-bottom';
+        },
+
         logoutUser() {
             this.logout();
         },
@@ -539,6 +560,7 @@ export default {
                     
                     this.$nextTick(() => {
                         this.startVehicleMovement();
+                        this.startRotation(); // Start the 10-second rotation
                     });
                 })
                 .catch((error) => {
@@ -549,12 +571,12 @@ export default {
     }
 };
 </script>
+
 <style scoped>
 /* ================= BASE STYLES ================= */
 .pos_page {
     background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
     min-height: 100vh;
-    /* Removed padding */
 }
 
 .card-order {
@@ -565,14 +587,20 @@ export default {
     margin-bottom: 0;
 }
 
-
+/* ================= HEADER ================= */
+.main-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 24px;
+    background: white;
+    border-bottom: 1px solid #f0f2f5;
+}
 
 .header-left {
     display: flex;
     align-items: center;
 }
-
-
 
 .header-info {
     margin-left: 16px;
@@ -597,28 +625,6 @@ export default {
     gap: 16px;
 }
 
-.live-indicator {
-    display: flex;
-    align-items: center;
-    background: #e8f5e9;
-    color: #2e7d32;
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.live-indicator .dot {
-    width: 8px;
-    height: 8px;
-    background: #4caf50;
-    border-radius: 50%;
-    margin-right: 8px;
-    animation: pulse 1.5s infinite;
-}
-
 .header-icon {
     font-size: 20px;
     color: #666;
@@ -634,53 +640,68 @@ export default {
     transform: scale(1.05);
 }
 
-/* ================= JOURNEYS SECTION (Used for both sections) ================= */
+/* ================= JOURNEYS SECTION ================= */
 .journeys-section {
     background: white;
-    padding: 24px;
+    padding: 16px 24px;
 }
 
 .journeys-section.route-overview-section {
-    padding-bottom: 0;
+    padding: 8px 24px;
 }
+
+/* Section header styles for journey item */
+.route-overview-card .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+    padding: 4px 0 0 0;
+}
+
+.route-overview-card .section-header h5 {
+    font-size: 16px;
+    font-weight: 600;
+    color: white;
+    margin: 0;
+}
+
+.route-overview-card .transport-legends {
+    display: flex;
+    gap: 16px;
+}
+
+.route-overview-card .legend-item {
+    display: flex;
+    align-items: center;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.9);
+    font-weight: 500;
+}
+
+.route-overview-card .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 6px;
+}
+
+.route-overview-card .legend-dot.sea { background: #2196f3; }
+.route-overview-card .legend-dot.road { background: #4caf50; }
+.route-overview-card .legend-dot.air { background: #ff9800; }
 
 .section-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 24px;
+    margin-bottom: 8px;
 }
 
-.section-header h5 {
-    font-size: 18px;
-    font-weight: 600;
-    color: #2d3748;
-    margin: 0;
-}
-
-.transport-legends {
-    display: flex;
-    gap: 20px;
-}
-
-.legend-item {
+.header-right-info {
     display: flex;
     align-items: center;
-    font-size: 12px;
-    color: #666;
-    font-weight: 500;
+    gap: 12px;
 }
-
-.legend-dot {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    margin-right: 8px;
-}
-
-.legend-dot.sea { background: #2196f3; }
-.legend-dot.road { background: #4caf50; }
-.legend-dot.air { background: #ff9800; }
 
 .section-header .badge {
     background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
@@ -691,25 +712,58 @@ export default {
     font-size: 13px;
 }
 
+.rotation-indicator {
+    display: flex;
+    align-items: center;
+    font-size: 11px;
+    color: #718096;
+    padding: 2px 8px;
+    background: #f8f9fa;
+    border-radius: 12px;
+    border: 1px solid #e9ecef;
+}
+
+/* ================= ROTATION ANIMATION ================= */
+.journey-rotate-move {
+    transition: transform 0.5s ease;
+}
+
+/* Optional: Add a subtle highlight for the first item after rotation */
+.journeys-list .journey-item:first-child {
+    border-left: 3px solid #2196f3;
+    animation: highlight-pulse 2s ease-in-out;
+}
+
+@keyframes highlight-pulse {
+    0%, 100% {
+        border-left-color: #2196f3;
+        box-shadow: 0 0 0 rgba(33, 150, 243, 0);
+    }
+    50% {
+        border-left-color: #64b5f6;
+        box-shadow: 0 0 10px rgba(33, 150, 243, 0.3);
+    }
+}
+
 /* ================= ROUTE OVERVIEW SPECIFIC STYLES ================= */
 .route-overview-section .journey-item {
     background: white;
     border: 1px solid #f0f2f5;
-    border-radius: 10px;
+    border-radius: 8px;
     overflow: hidden;
     margin-bottom: 0;
 }
 
 .route-overview-section .journey-item:hover {
     border-color: #e0e0e0;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
     transform: translateY(-1px);
 }
 
 .route-overview-card {
-    padding: 0;
+    padding: 0 16px 16px 16px;
     background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
-    border-radius: 10px;
+    border-radius: 8px;
     overflow: hidden;
     position: relative;
 }
@@ -732,16 +786,15 @@ export default {
 .timeline-wrapper {
     position: relative;
     z-index: 1;
-    padding: 24px;
 }
 
 /* Progress Container */
 .progress-container {
     position: relative;
-    height: 8px;
+    height: 6px;
     background: rgba(255, 255, 255, 0.1);
-    border-radius: 4px;
-    margin: 60px 0 48px 0; /* Increased top margin for vehicle space */
+    border-radius: 3px;
+    margin: 30px 0 50px 0;
     overflow: visible;
 }
 
@@ -760,7 +813,7 @@ export default {
     position: absolute;
     height: 100%;
     transition: all 0.3s ease;
-    border-radius: 4px;
+    border-radius: 3px;
     z-index: 1;
 }
 
@@ -783,97 +836,77 @@ export default {
     left: 0;
     height: 100%;
     background: linear-gradient(90deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.6));
-    border-radius: 4px;
+    border-radius: 3px;
     transition: width 0.3s ease;
-    box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+    box-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
     z-index: 2;
 }
 
-/* ================= JOURNEYS LIST ================= */
-.journeys-list {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
-
-.journey-item {
-    background: white;
-    border: 1px solid #f0f2f5;
-    border-radius: 10px;
-    overflow: hidden;
-    transition: all 0.3s ease;
-}
-
-.journey-item:hover {
-    border-color: #e0e0e0;
-    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.05);
-    transform: translateY(-1px);
-}
-
-.journey-card {
-    padding: 20px;
-}
-
-/* Journey Header */
+/* ================= JOURNEY HEADER - SINGLE LINE ================= */
 .journey-header {
     display: flex;
     align-items: center;
-    margin-bottom: 20px;
-}
-
-.journey-icon {
-    width: 44px;
-    height: 44px;
-    background: linear-gradient(135deg, #2196f3 0%, #1976d2 100%);
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-right: 16px;
-    font-size: 20px;
-    color: white;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    gap: 8px;
 }
 
 .journey-info {
+    display: flex;
+    align-items: center;
     flex: 1;
+    gap: 12px;
+    min-width: 0;
 }
 
 .journey-title {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     color: #2d3748;
-    margin-bottom: 4px;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 200px;
 }
 
 .journey-meta {
     display: flex;
     align-items: center;
-    gap: 12px;
-    font-size: 13px;
+    gap: 6px;
+    font-size: 12px;
     color: #718096;
+    flex-shrink: 0;
+    margin: 0;
 }
 
 .meta-item {
     display: flex;
     align-items: center;
+    white-space: nowrap;
 }
 
 .meta-item i {
-    margin-right: 4px;
-    font-size: 12px;
+    margin-right: 3px;
+    font-size: 11px;
 }
 
 .meta-divider {
     color: #e0e0e0;
+    flex-shrink: 0;
+}
+
+.journey-status {
+    flex-shrink: 0;
 }
 
 .journey-status .badge {
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 10px;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.3px;
 }
 
 .badge-warning {
@@ -901,51 +934,118 @@ export default {
     color: #616161;
 }
 
-/* Journey Progress */
+/* ================= JOURNEY PROGRESS - LOWER POSITION ================= */
 .journey-progress {
-    margin-top: 20px;
+    margin-top: 12px; /* Increased from 8px to make it lower */
 }
 
-.current-mode {
-    margin-bottom: 12px;
-}
-
-.mode-badge {
-    display: inline-flex;
-    align-items: center;
-    padding: 6px 12px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 600;
-}
-
-.mode-badge.mode-sea {
-    background: #e3f2fd;
-    color: #1976d2;
-}
-
-.mode-badge.mode-road {
-    background: #e8f5e9;
-    color: #2e7d32;
-}
-
-.mode-badge.mode-air {
-    background: #fff3e0;
-    color: #ef6c00;
-}
-
-.mode-badge i {
-    margin-right: 6px;
-    font-size: 12px;
-}
-
-/* Progress Bar */
+/* Progress Bar - Adjusted spacing for lower position */
 .progress-bar {
     position: relative;
     height: 6px;
-    margin: 40px 0 20px 0; /* Increased top margin for vehicle space */
+    margin: 24px 0 4px 0; /* Increased from 20px 0 8px 0 to make it lower */
     border-radius: 3px;
     overflow: visible;
+}
+
+/* ================= STATION LABELS - STAGGERED ================= */
+.station-labels {
+    position: relative;
+    height: 45px;
+    margin-top: -25px;
+}
+
+.station-label {
+    position: absolute;
+    transform: translateX(-50%);
+    text-align: center;
+    z-index: 15;
+}
+
+/* Alternate label positions */
+.station-label.label-top {
+    top: 0;
+    margin-top: -12px;
+}
+
+.station-label.label-bottom {
+    bottom: 0;
+}
+
+.label-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 4px 8px;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    white-space: nowrap;
+    backdrop-filter: blur(4px);
+    transition: all 0.3s ease;
+    min-width: 100px;
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    gap: 8px;
+}
+
+.station-label:hover .label-box {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.station-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: #1a237e;
+    margin-right: 6px;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.station-distance {
+    font-size: 10px;
+    color: #666;
+    font-weight: 600;
+    background: #f0f2f5;
+    padding: 2px 6px;
+    border-radius: 10px;
+    white-space: nowrap;
+}
+
+/* ================= JOURNEYS LIST ================= */
+.journeys-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.journey-item {
+    background: white;
+    border: 1px solid #f0f2f5;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.journey-item:hover {
+    border-color: #e0e0e0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transform: translateY(-1px);
+}
+
+.journey-card {
+    padding: 8px 16px;
+}
+
+/* ================= ACTIVE SHIPMENTS HEADER ================= */
+.journeys-section:not(.route-overview-section) .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
 }
 
 .track-background {
@@ -978,44 +1078,46 @@ export default {
     background: linear-gradient(90deg, #ff9800, #f57c00);
 }
 
-/* ================= VEHICLE STYLES (Positioned above progress line) ================= */
+/* ================= LARGER VEHICLE FOR JOURNEY ITEMS ================= */
 
-/* Moving Vehicle - Route Overview (positioned above the progress line) */
+/* Moving Vehicle - Route Overview */
 .moving-vehicle {
     position: absolute;
-    top: 0; /* Changed from 50% to 0% to position above */
-    transform: translate(-50%, -100%); /* Move above the line */
+    top: 0;
+    transform: translate(-50%, -100%);
     transition: left 0.3s ease;
-    z-index: 20; /* Increased to be above everything */
+    z-index: 25;
     animation: float 3s ease-in-out infinite;
 }
 
-/* Journey Vehicle - Journey List (positioned above the progress line) */
+/* Journey Vehicle - Journey List */
 .journey-vehicle {
     position: absolute;
-    top: 0; /* Changed from 50% to 0% to position above */
-    transform: translate(-50%, -100%); /* Move above the line */
-    z-index: 20; /* Increased to be above everything */
+    top: 0;
+    transform: translate(-50%, -100%);
+    z-index: 25;
     transition: left 0.3s ease;
     animation: float 2s ease-in-out infinite;
 }
 
-/* Vehicle Image Styles - Route Overview */
+/* ================= 20% LARGER VEHICLE IMAGES ================= */
+
+/* Route Overview Vehicle - 20% larger */
 .route-overview-section .vehicle-image {
-    width: 140px;
-    height: 70px;
+    width: 144px; /* Increased by 20% from 120px */
+    height: 72px; /* Increased by 20% from 60px */
     object-fit: contain;
-    margin-bottom: -20px;
-    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3)); /* Shadow for visibility */
+    margin-bottom: -12px; /* Adjusted for larger size */
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
 }
 
-/* Vehicle Image Styles - Journey List */
+/* Journey List Vehicle - 20% larger */
 .journeys-list .vehicle-image {
-    width: 140px;
-    height: 70px;
+    width: 120px; /* Increased by 20% from 100px */
+    height: 60px; /* Increased by 20% from 50px */
     object-fit: contain;
-    margin-bottom: -16px;
-    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3)); /* Shadow for visibility */
+    margin-bottom: -10px; /* Adjusted for larger size */
+    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.4));
 }
 
 /* Remove old vehicle-icon styles since we're using direct images */
@@ -1029,14 +1131,14 @@ export default {
 /* Station Bullets (Common for both timeline and journey list) */
 .station-bullet {
     position: absolute;
-    top: 50%; /* Stays on the progress line */
+    top: 50%;
     transform: translate(-50%, -50%);
-    z-index: 10;
+    z-index: 15;
 }
 
 .bullet-dot {
-    width: 12px;
-    height: 12px;
+    width: 10px;
+    height: 10px;
     background: white;
     border: 2px solid #b0bec5;
     border-radius: 50%;
@@ -1052,8 +1154,8 @@ export default {
 .route-overview-section .station-bullet.current .bullet-dot {
     background: #ffd700;
     border-color: #ffd700;
-    transform: scale(1.3);
-    box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.2);
+    transform: scale(1.2);
+    box-shadow: 0 0 0 2px rgba(255, 215, 0, 0.2);
 }
 
 .route-overview-section .station-bullet.upcoming .bullet-dot {
@@ -1070,8 +1172,8 @@ export default {
 .journeys-list .station-bullet.current .bullet-dot {
     background: #2196f3;
     border-color: #2196f3;
-    transform: scale(1.3);
-    box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.2);
+    transform: scale(1.2);
+    box-shadow: 0 0 0 2px rgba(33, 150, 243, 0.2);
 }
 
 .journeys-list .station-bullet.upcoming .bullet-dot {
@@ -1084,8 +1186,8 @@ export default {
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 24px;
-    height: 24px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
     animation: pulse 2s infinite;
     z-index: -1;
@@ -1099,61 +1201,18 @@ export default {
     background: rgba(33, 150, 243, 0.2);
 }
 
-/* Vehicle Glow (kept for potential use, though currently hidden) */
 .vehicle-glow {
     position: absolute;
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    width: 48px;
-    height: 48px;
+    width: 40px;
+    height: 40px;
     background: inherit;
     border-radius: 50%;
     opacity: 0.3;
-    filter: blur(8px);
+    filter: blur(6px);
     z-index: -1;
-}
-
-/* Station Labels */
-.station-labels {
-    position: relative;
-    height: 40px;
-}
-
-.station-label {
-    position: absolute;
-    top: 0;
-    transform: translateX(-50%);
-    text-align: center;
-}
-
-.label-box {
-    background: rgba(255, 255, 255, 0.95);
-    padding: 8px 12px;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    min-width: 100px;
-    backdrop-filter: blur(4px);
-    transition: all 0.3s ease;
-}
-
-.station-label:hover .label-box {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
-}
-
-.station-name {
-    font-size: 13px;
-    font-weight: 600;
-    color: #1a237e;
-    margin-bottom: 2px;
-    white-space: nowrap;
-}
-
-.station-distance {
-    font-size: 11px;
-    color: #666;
-    font-weight: 500;
 }
 
 .progress-completed {
@@ -1167,34 +1226,6 @@ export default {
     z-index: 3;
 }
 
-/* Progress Info */
-.progress-info {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 12px;
-}
-
-.current-location {
-    font-size: 14px;
-}
-
-.current-location .label {
-    color: #718096;
-    margin-right: 8px;
-}
-
-.current-location .location {
-    font-weight: 600;
-    color: #2d3748;
-}
-
-.progress-percentage {
-    font-size: 18px;
-    font-weight: 700;
-    color: #2196f3;
-}
-
 /* ================= ANIMATIONS ================= */
 @keyframes pulse {
     0% {
@@ -1202,7 +1233,7 @@ export default {
         opacity: 0.5;
     }
     50% {
-        transform: translate(-50%, -50%) scale(1.2);
+        transform: translate(-50%, -50%) scale(1.1);
         opacity: 0.2;
     }
     100% {
@@ -1213,46 +1244,82 @@ export default {
 
 @keyframes float {
     0%, 100% {
-        transform: translate(-50%, -100%); /* Updated for new position */
+        transform: translate(-50%, -100%);
     }
     50% {
-        transform: translate(-50%, calc(-100% - 5px)); /* Updated for new position */
+        transform: translate(-50%, calc(-100% - 5px)); /* Slightly larger movement for larger vehicles */
     }
 }
 
 /* ================= RESPONSIVE DESIGN ================= */
 @media (max-width: 768px) {
-
-    
     .journeys-section {
-        padding: 20px;
+        padding: 12px 16px;
     }
     
-    .section-header {
+    .journeys-section.route-overview-section {
+        padding: 10px 16px;
+    }
+    
+    .main-header {
+        padding: 8px 16px;
+    }
+    
+    .route-overview-card .section-header {
         flex-direction: column;
         align-items: flex-start;
-        gap: 16px;
+        gap: 12px;
+        margin-bottom: 8px;
     }
     
-    .transport-legends {
+    .route-overview-card .transport-legends {
         width: 100%;
         justify-content: flex-start;
     }
     
+    .section-header .header-right-info {
+        flex-direction: column;
+        align-items: flex-end;
+        gap: 4px;
+    }
+    
+    .rotation-indicator {
+        margin-left: 0;
+    }
+    
     .progress-container {
-        margin: 50px 0 40px 0; /* Adjusted for mobile */
+        margin: 25px 0 40px 0;
     }
     
     .label-box {
-        min-width: 80px;
+        min-width: 90px;
+        flex-direction: column;
+        gap: 3px;
+        padding: 6px;
+    }
+    
+    .station-name, .station-distance {
+        width: 100%;
+        text-align: center;
     }
     
     .journey-card {
-        padding: 16px;
+        padding: 12px;
     }
     
-    .journey-header {
-        flex-wrap: wrap;
+    .journey-info {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+    }
+    
+    .journey-title {
+        max-width: 150px;
+    }
+    
+    .journey-meta {
+        width: 100%;
+        justify-content: flex-start;
     }
     
     .journey-status {
@@ -1260,19 +1327,21 @@ export default {
         width: 100%;
     }
     
-    /* Smaller vehicle images on mobile */
+    /* Adjust vehicle sizes for mobile - also 20% larger */
     .route-overview-section .vehicle-image {
-        width: 80px;
-        height: 50px;
+        width: 120px; /* 20% larger than 100px */
+        height: 60px; /* 20% larger than 50px */
+        margin-bottom: -10px;
     }
     
     .journeys-list .vehicle-image {
-        width: 60px;
-        height: 35px;
+        width: 96px; /* 20% larger than 80px */
+        height: 48px; /* 20% larger than 40px */
+        margin-bottom: -8px;
     }
     
     .progress-bar {
-        margin: 35px 0 20px 0; /* Adjusted for mobile */
+        margin: 20px 0 8px 0; /* Adjusted for mobile */
     }
 }
 
@@ -1287,51 +1356,67 @@ export default {
     }
     
     .station-name {
-        font-size: 12px;
+        font-size: 11px;
     }
     
     .label-box {
-        min-width: 70px;
-        padding: 6px 10px;
+        min-width: 80px;
+        padding: 4px 6px;
+    }
+    
+    .journey-header {
+        flex-wrap: wrap;
+    }
+    
+    .journey-info {
+        width: 100%;
+        margin-bottom: 4px;
+    }
+    
+    .journey-status {
+        order: -1;
+        width: 100%;
+        margin-bottom: 4px;
+    }
+    
+    .journey-title {
+        max-width: 120px;
     }
     
     .journey-meta {
         flex-direction: column;
         align-items: flex-start;
-        gap: 4px;
+        gap: 3px;
     }
     
     .meta-divider {
         display: none;
     }
     
-    .progress-info {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 8px;
-    }
-    
-    .progress-percentage {
-        align-self: flex-end;
-    }
-    
-    /* Even smaller vehicle images on very small screens */
+    /* Smaller vehicle images on very small screens - also 20% larger */
     .route-overview-section .vehicle-image {
-        width: 140px;
-        height: 80px;
+        width: 108px; /* 20% larger than 90px */
+        height: 54px; /* 20% larger than 45px */
+        margin-bottom: -8px;
     }
     
     .journeys-list .vehicle-image {
-        width: 140px;
-        height: 80px;
+        width: 84px; /* 20% larger than 70px */
+        height: 42px; /* 20% larger than 35px */
+        margin-bottom: -6px;
     }
     
     .progress-container {
-        margin: 45px 0 35px 0;
+        margin: 20px 0 35px 0;
     }
     
     .progress-bar {
-        margin: 30px 0 15px 0;
+        margin: 16px 0 6px 0; /* Adjusted for very small screens */
+    }
+    
+    .station-labels {
+        height: 35px;
+        margin-top: -20px;
     }
 }
 </style>

@@ -59,11 +59,9 @@ class TransitController extends BaseController
         return $this->deleteRecords($this->model, $request->selectedIds);
     }
 
-    
     public function getScreenData(Request $request)
     {
         $records = Transit::where('status','!=','completed')->latest()->get();
-        // dd($records);
         return TransitScreenResource::collection($records);
     }
 

@@ -99,7 +99,7 @@ function _toPrimitive(input, hint) { if (_typeof(input) !== "object" || input ==
       if (currentParentUrl !== undefined || currentParentUrl !== null) {
         this.selectedParentMenu = currentParentUrl.toLowerCase();
       } else {
-        this.selectedParentMenu = "dashboard";
+        this.selectedParentMenu = "transits";
       }
     },
     toggleSubMenu: function toggleSubMenu(e) {
@@ -897,14 +897,11 @@ var render = function render() {
     staticClass: "logo"
   }, [_c("router-link", {
     attrs: {
-      to: "/app/dashboard"
+      to: "/app/transits"
     }
   }, [_c("img", {
     attrs: {
-      src: "/images/" + _vm.currentUser.logo,
-      alt: "",
-      width: "60",
-      height: "60"
+      src: "/images/" + _vm.currentUser.logo
     }
   })])], 1), _vm._v(" "), _c("div", {
     staticClass: "menu-toggle",
